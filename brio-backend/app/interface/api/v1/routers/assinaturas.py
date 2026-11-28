@@ -17,7 +17,7 @@ from app.infrastructure.db.repositories.pagamento_repository import (
     SQLAlchemyPagamentoRepository,
 )
 from app.infrastructure.db.session import get_db
-from app.infrastructure.pagamentos.mercadopago_client import MercadoPagoClient
+from app.infrastructure.pagamentos.mercadopago_client import MercadoPagoClient, ErroMercadoPago
 from app.interface.api.v1.dependencies import get_current_user
 from app.interface.api.v1.schemas.assinatura import (
     AssinaturaResponseSchema,
@@ -72,7 +72,7 @@ def reembolso(
     )
 
     try:
-        use_case.executar(usuario.id)
+        use_case.executar(usuario_id=usuario.id, email=usuario.email)
     except AssinaturaNaoEncontradaError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro))
     except ForaDoPrazoReembolsoError as erro:
@@ -90,6 +90,8 @@ def cancelar(
         return use_case.executar(usuario_id=usuario.id)
     except AssinaturaNaoEncontradaError as erro:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(erro))
+    except ErroMercadoPago as erro:
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=str(erro))
 
 
 @router.get("/pagamentos", response_model=list[PagamentoResponseSchema])

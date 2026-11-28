@@ -1,5 +1,10 @@
 from fastapi import FastAPI
+from fastapi import Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.infrastructure.pagamentos.mercadopago_client import ErroMercadoPago
+
 
 from app.infrastructure.config import settings
 from app.interface.api.v1.routers import (
@@ -29,6 +34,10 @@ app = FastAPI(
     version="0.1.0",
     description="API da plataforma Brio de organização de estudos.",
 )
+
+@app.exception_handler(ErroMercadoPago)
+async def tratar_erro_mercadopago(_: Request, erro: ErroMercadoPago) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": str(erro)})
 
 app.add_middleware(
     CORSMiddleware,
