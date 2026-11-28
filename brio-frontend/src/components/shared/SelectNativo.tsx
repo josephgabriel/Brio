@@ -12,6 +12,7 @@ import {
 import { Check, ChevronDown } from "lucide-react"
 
 interface SelectNativoProps {
+  id?: string
   value: string
   onChange: (valor: string) => void
   children: ReactNode

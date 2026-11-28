@@ -1,4 +1,4 @@
-import { type SubmitEvent, useState } from "react"
+import { type FormEvent, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 
@@ -56,13 +56,14 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
   const { data: disciplinas } = useQuery({
     queryKey: ["disciplinas", provaId],
     queryFn: () => listarDisciplinas(Number(provaId)),
-    enabled: !!provaId,
+    enabled: Boolean(provaId),
   })
   const materiaEscolhida = disciplinas?.find((d) => String(d.id) === disciplinaId)
 
   const duracaoNumero = Number(duracao)
-  const podeSalvar =
-    (disciplinaId !== "" || titulo.trim() !== "") && duracaoNumero > 0 && duracaoNumero <= 600
+  const duracaoValida = Number.isFinite(duracaoNumero) && duracaoNumero > 0 && duracaoNumero <= 600
+  const temIdentificacao = disciplinaId !== "" || titulo.trim() !== ""
+  const podeSalvar = temIdentificacao && duracaoValida
 
   function aoConcluir() {
     queryClient.invalidateQueries({ queryKey: ["cronograma-semana"] })
@@ -99,7 +100,7 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
     onError: (erro) => notificar.erro(erro),
   })
 
-  function handleSubmit(evento: SubmitEvent<HTMLFormElement>) {
+  function handleSubmit(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()
     if (podeSalvar) salvar.mutate()
   }
@@ -143,7 +144,7 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
             </div>
           </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="prova-atividade">Prova</Label>
               <SelectNativo
@@ -178,7 +179,9 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
                   {provaId ? "Sem matéria" : "Escolha uma prova primeiro"}
                 </option>
                 {disciplinaId && !materiaEscolhida && (
-                  <option value={disciplinaId}>Carregando...</option>
+                  <option value={disciplinaId}>
+                    {atividade?.disciplina_nome ?? "Carregando..."}
+                  </option>
                 )}
                 {disciplinas?.map((disciplina) => (
                   <option key={disciplina.id} value={String(disciplina.id)}>
@@ -197,7 +200,7 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
               id="titulo-atividade"
               value={titulo}
               maxLength={120}
-              placeholder={materiaEscolhida?.nome ?? "Ex.: Revisão de erros"}
+              placeholder={materiaEscolhida?.nome ?? atividade?.disciplina_nome ?? "Ex.: Revisão de erros"}
               onChange={(e) => setTitulo(e.target.value)}
             />
           </div>
@@ -256,6 +259,14 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
               />
             </div>
           </div>
+
+          {!podeSalvar && (
+            <p className="text-xs text-muted-foreground">
+              {!temIdentificacao
+                ? "Escolha uma matéria ou preencha um título para salvar."
+                : "A duração deve ficar entre 1 e 600 minutos."}
+            </p>
+          )}
 
           <DialogFooter className="items-center sm:justify-between">
             {atividade ? (
