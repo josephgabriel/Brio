@@ -12,13 +12,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { SelectNativo } from "@/components/shared/SelectNativo"
 import { listarDisciplinas } from "@/features/disciplinas/api/disciplinas-api"
 import {
   atualizarAtividade,
@@ -149,51 +143,49 @@ export function FormularioAtividade({ atividade, diaPadrao, aoFechar }: Formular
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label>Prova</Label>
-              <Select
+              <Label htmlFor="prova-atividade">Prova</Label>
+              <SelectNativo
+                id="prova-atividade"
                 value={provaId}
-                onValueChange={(valor) => {
-                  setProvaId(valor === "nenhuma" ? "" : valor)
+                onChange={(valor) => {
+                  setProvaId(valor)
                   setDisciplinaId("")
                 }}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Opcional">
-                    {provasAtivas?.find((p) => String(p.id) === provaId)?.nome}
-                  </SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="nenhuma">Nenhuma (atividade livre)</SelectItem>
-                  {provasAtivas?.map((prova) => (
-                    <SelectItem key={prova.id} value={String(prova.id)}>
-                      {prova.nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <option value="">Nenhuma (atividade livre)</option>
+                {provaId && !provasAtivas?.some((p) => String(p.id) === provaId) && (
+                  <option value={provaId}>Carregando...</option>
+                )}
+                {provasAtivas?.map((prova) => (
+                  <option key={prova.id} value={String(prova.id)}>
+                    {prova.nome}
+                  </option>
+                ))}
+              </SelectNativo>
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label>Matéria</Label>
-              <Select
+              <Label htmlFor="materia-atividade">Matéria</Label>
+              <SelectNativo
+                id="materia-atividade"
                 value={disciplinaId}
-                onValueChange={(valor) => setDisciplinaId(valor === "nenhuma" ? "" : valor)}
+                onChange={setDisciplinaId}
                 disabled={!provaId}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Opcional">{materiaEscolhida?.nome}</SelectValue>
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="nenhuma">Sem matéria</SelectItem>
-                  {disciplinas?.map((disciplina) => (
-                    <SelectItem key={disciplina.id} value={String(disciplina.id)}>
-                      {disciplina.nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <option value="">
+                  {provaId ? "Sem matéria" : "Escolha uma prova primeiro"}
+                </option>
+                {disciplinaId && !materiaEscolhida && (
+                  <option value={disciplinaId}>Carregando...</option>
+                )}
+                {disciplinas?.map((disciplina) => (
+                  <option key={disciplina.id} value={String(disciplina.id)}>
+                    {disciplina.nome}
+                  </option>
+                ))}
+              </SelectNativo>
             </div>
           </div>
 
