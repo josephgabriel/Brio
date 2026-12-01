@@ -14,7 +14,7 @@ class DisciplinaModel(Base):
         Integer, ForeignKey("usuarios.id"), nullable=False, index=True
     )
     prova_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("provas.id"), nullable=False, index=True
+        Integer, ForeignKey("provas.id", ondelete="CASCADE"), nullable=False, index=True
     )
     nome: Mapped[str] = mapped_column(String(200), nullable=False)
     nivel_conhecimento: Mapped[int] = mapped_column(Integer, nullable=False, default=0)

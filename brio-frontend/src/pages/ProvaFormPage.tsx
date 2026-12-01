@@ -155,7 +155,7 @@ export function ProvaFormPage() {
   async function handleExcluir() {
     const confirmado = await confirmar({
       titulo: "Excluir esta prova?",
-      descricao: "Essa ação não pode ser desfeita.",
+      descricao: "As matérias, os conteúdos e as anotações desta prova serão apagados. Essa ação não pode ser desfeita.",
       textoConfirmar: "Excluir",
       destrutivo: true,
     })

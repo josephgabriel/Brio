@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
+from app.domain.exceptions import ProvaComDadosVinculadosError, ProvaNaoEncontradaError
 from app.application.use_cases.atualizar_prova import AtualizarProva
 from app.application.use_cases.criar_prova import CriarProva
 from app.application.use_cases.deletar_prova import DeletarProva

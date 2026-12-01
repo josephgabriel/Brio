@@ -1,7 +1,9 @@
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy import case
 from app.application.interfaces.prova_repository import ProvaRepository
 from app.infrastructure.db.models.prova import ProvaModel, PrioridadeProva
+from app.domain.exceptions import ProvaComDadosVinculadosError
 
 class SQLAlchemyProvaRepository(ProvaRepository):
     def __init__(self, db: Session) -> None:
@@ -40,9 +42,9 @@ class SQLAlchemyProvaRepository(ProvaRepository):
         try:
             self.db.delete(prova)
             self.db.commit()
-        except IntegrityError:
+        except IntegrityError as erro:
             self.db.rollback()
             raise ProvaComDadosVinculadosError(
-                "Não é possível excluir uma prova com sessões de estudo ou "
-                "revisões registradas. Arquive-a em vez de excluir."
-            )
+                "Esta prova tem matérias, sessões de estudo ou revisões vinculadas. "
+                "Para não perder esse histórico, arquive a prova em vez de excluir."
+            ) from erro
