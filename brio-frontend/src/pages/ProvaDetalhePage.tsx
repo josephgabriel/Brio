@@ -38,8 +38,12 @@ const ROTULO_TIPO: Record<string, string> = {
   concurso: "Concurso",
 }
 
-const CLASSE_BOTAO_CARTAO =
-  "min-w-0 flex-1 cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+// MUDOU (1/4): a constante antiga misturava largura e arredondamento.
+// Agora ela só cuida do "botão esticado sobre o cartão"; a largura e o
+// arredondamento ficam em cada uso. Para mostrar até 2 linhas do nome em vez de 1,
+// troque "truncate" por "line-clamp-2 leading-snug [overflow-wrap:anywhere]".
+const BOTAO_ESTICADO =
+  "cursor-pointer truncate text-left outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring"
 
 export function ProvaDetalhePage() {
   const navigate = useNavigate()
@@ -378,10 +382,13 @@ export function ProvaDetalhePage() {
             // com foco de teclado, e renomear/excluir ficam acima (z-10)
             <Card
               key={disciplina.id}
-              className="relative transition-colors hover:border-primary"
+              className="relative min-w-0 transition-colors hover:border-primary"
             >
-              <CardHeader>
-                <div className="flex items-center justify-between gap-2">
+              {/* MUDOU (2/4): o CardHeader do shadcn é uma grade com coluna automática,
+                  que crescia junto com o nome e empurrava os botões para fora */}
+              <CardHeader className="min-w-0 grid-cols-[minmax(0,1fr)]">
+                {/* MUDOU (3/4): min-w-0 na linha, para ela poder ser menor que o conteúdo */}
+                <div className="flex min-w-0 items-center justify-between gap-2">
                   {editandoDisciplinaId === disciplina.id ? (
                     <Input
                       autoFocus
@@ -393,10 +400,13 @@ export function ProvaDetalhePage() {
                     />
                   ) : (
                     <CardTitle className="min-w-0 flex-1 text-base">
+                      {/* MUDOU (4/4): "block w-full min-w-0". O "flex-1" de antes não
+                          funcionava aqui (o pai é um div, não um flex), e sem largura
+                          limitada o "truncate" nunca punha as reticências */}
                       <button
                         type="button"
                         title={disciplina.nome}
-                        className={CLASSE_BOTAO_CARTAO}
+                        className={`block w-full min-w-0 after:rounded-xl ${BOTAO_ESTICADO}`}
                         onClick={() => {
                           setDisciplinaSelecionadaId(disciplina.id)
                           setNovoNome("")
@@ -480,10 +490,12 @@ export function ProvaDetalhePage() {
                       className="relative z-10 my-2 h-9 min-w-0 flex-1 text-base sm:h-7 sm:text-sm"
                     />
                   ) : (
+                    // Aqui o botão é filho DIRETO de um contêiner flex, então o flex-1 funciona.
+                    // Sem "after:rounded-*": a lista tem overflow-hidden e já recorta os cantos.
                     <button
                       type="button"
                       title={topico.nome}
-                      className={`${CLASSE_BOTAO_CARTAO} py-4 after:rounded-none ${
+                      className={`min-w-0 flex-1 py-4 ${BOTAO_ESTICADO} ${
                         topico.concluido ? "text-muted-foreground" : ""
                       }`}
                       onClick={() => navigate(`/topicos/${topico.id}/anotacao`)}
