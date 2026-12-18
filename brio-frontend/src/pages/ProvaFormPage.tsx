@@ -26,6 +26,7 @@ import {
 } from "@/features/provas/api/provas-api"
 import type { ProvaFormData } from "@/features/provas/types"
 import { notificar } from "@/lib/toast"
+import { CampoData } from "@/components/shared/CampoData"
 
 const FORM_VAZIO: ProvaFormData = {
   nome: "",
@@ -308,26 +309,22 @@ export function ProvaFormPage() {
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="data_prova">Data da prova</Label>
 
-              <Input
-                id="data_prova"
-                type="date"
-                value={form.data_prova}
-                onChange={(e) => setForm({ ...form, data_prova: e.target.value })}
-                className="text-base md:text-sm"
-              />
+          <CampoData
+            id="data_prova"
+            value={form.data_prova}
+            onChange={(iso) => setForm({ ...form, data_prova: iso })}
+          />
             </div>
 
             {form.tipo === "concurso" && (
               <div className="flex flex-col gap-1.5">
                 <Label htmlFor="data_divulgacao_edital">Divulgação do edital</Label>
 
-                <Input
-                  id="data_divulgacao_edital"
-                  type="date"
-                  value={form.data_divulgacao_edital}
-                  onChange={(e) => setForm({ ...form, data_divulgacao_edital: e.target.value })}
-                  className="text-base md:text-sm"
-                />
+            <CampoData
+              id="data_divulgacao_edital"
+              value={form.data_divulgacao_edital}
+              onChange={(iso) => setForm({ ...form, data_divulgacao_edital: iso })}
+            />
               </div>
             )}
           </div>

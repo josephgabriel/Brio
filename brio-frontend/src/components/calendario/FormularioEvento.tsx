@@ -1,7 +1,7 @@
 import { type SubmitEvent, useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
-
+import { CampoData } from "@/components/shared/CampoData"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -127,13 +127,11 @@ export function FormularioEvento({ item, dataPadrao, aoFechar }: FormularioEvent
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="data-evento">Data</Label>
-            <Input
-              id="data-evento"
-              type="date"
-              value={data}
-              onChange={(e) => setData(e.target.value)}
-              required
-            />
+            <CampoData
+                        id="data-evento"
+                        value={data}
+                        onChange={setData} 
+                      />
           </div>
 
           <div className="flex flex-col gap-1.5">
